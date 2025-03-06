@@ -87,3 +87,21 @@ cd src/genomehubs-ui
 npm install
 npm run client
 ```
+
+#### Storybook
+
+We have begun isolating component development with [storybook](https://storybook.js.org). To open the storybook UI, use the `npm run storybook` command from within the `src/genomehubs-ui` directory.
+
+To add a new story to a component, create a file with the same prefix and use the `.stories.jsx` extension. 
+
+Components that usually access variables from the redux store will need to use mocked versions of any higher-order components (hocs), e.g. using `import withColors from "#hocs/withColors";` in place of `import withColors from "../hocs/withColors";` to allow it to use `withcolors.jsx` or `withColors.mock.jsx`, depending on the context.
+
+For a hoc to be importable in this way, it needs to have a corresponding entry in `package.json`, e.g.
+```
+  "imports": {
+    "#hocs/withColors": {
+      "storybook": "./src/client/views/hocs/withColors.mock.jsx",
+      "default": "./src/client/views/hocs/withColors.jsx"
+    },
+    ...
+```
