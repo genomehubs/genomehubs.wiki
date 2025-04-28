@@ -43,18 +43,19 @@ The `src/genomehubs` subdirectory contains python code for a command line intefa
 Code for the GenomeHubs API is written in javascript using OpenAPI/Express frameworks and is found in the `src/genomehubs-api` subdirectory. Developing the API requires a running elasticsearch instance with test data loaded into genomehubs indices. Using Docker, this can be configured as
 
 ```
-ES_PORT=9200
+# Start ElasticSearch
 DOCKERNAME=gh-dev
-DATA_DIR=$HOME/genomehubs/data
+ES_DATA_DIR=$HOME/projects/genomehubs/data/$DOCKERNAME
+ES_PORT=9200
 mkdir -p $DATA_DIR
 docker run -d --name $DOCKERNAME \
-  -v $DATA_DIR:/usr/share/elasticsearch/data \
-  -p $PORT:9200 \
-  -e "xpack.security.enabled=false" \
-  -e "discovery.type=single-node" \
-  -e "action.destructive_requires_name=false" \
-  -e "search.max_buckets=16384" \
-  elasticsearch:8.17.2
+    -v $ES_DATA_DIR:/usr/share/elasticsearch/data \
+    -p $ES_PORT:9200 \
+    -e "xpack.security.enabled=false" \
+    -e "discovery.type=single-node" \
+    -e "action.destructive_requires_name=false" \
+    -e "search.max_buckets=16384" \
+    elasticsearch:8.17.2
 ```
 
 Sample data may be loaded with the `load_goat_test_data.sh` script:
@@ -66,9 +67,12 @@ Sample data may be loaded with the `load_goat_test_data.sh` script:
 To run a development server you will need node >= 18 installed locally, then the local API code can be started by running
 
 ```
-export GH_SITENAME=goat
+ES_PORT=9200
+export GH_API_PORT=3000
+export GH_HUBNAME=goat
 export GH_NODE=http://localhost:$ES_PORT
-export GH_HUBPATH=$DATA_DIR
+export GH_HUBPATH=$HOME/projects/genomehubs/${GH_HUBNAME}-resources
+mkdir -p $GH_HUBPATH
 export GH_RELEASE=2021.10.15
 cd src/genomehubs-api
 npm install
@@ -80,9 +84,14 @@ npm start
 The GenomeHubs UI is a javascript / React frontend with code in `src/genomehubs-ui`. The UI code requires an API instance to connect to, which may be a public API, e.g. https://goat.genomehubs.org/api/v2 or a local API set up following the steps above. Running the UI locally requires node >= 18 and can be started with:
 
 ```
-export GH_API_URL=https://goat.genomehubs.org/api/v2
+GH_API_PORT=3000
+export GH_CLIENT_PORT=8880
+export GH_SITENAME=GoaT
+export GH_API_URL=http://localhost:$GH_API_PORT/api/v2
+export GH_BASENAME=
+export GH_PAGES_PATH=
 # or
-# export GH_API_URL=http://localhost:3000/api/v2
+# export GH_API_URL=https://goat.genomehubs.org/api/v2
 cd src/genomehubs-ui
 npm install
 npm run client
